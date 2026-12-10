@@ -1,0 +1,59 @@
+# Scheduling datasets
+# Format: PID  arrival  burst  priority   (lower priority number = higher priority)
+# Round Robin quantum is given per dataset; it is set by the user at runtime, not stored here.
+
+D1 (basic)            RR quantum 2
+P1 0 5 2
+P2 1 3 1
+P3 2 8 4
+P4 3 6 3
+
+D2 (idle gap)         RR quantum 2
+P1 0 3 2
+P2 6 4 1
+P3 7 2 3
+
+D3 (ties)             RR quantum 3
+P1 0 4 2
+P2 0 4 2
+P3 2 4 1
+P4 2 1 1
+
+D4 (one process)      RR quantum 2
+P1 2 5 1
+
+Problem1              (extra case by Yara)
+P1 0 4 2
+P2 2 2 1
+P3 4 1 3
+
+Problem2              (extra case by Yara)
+P1 1 3 3
+P2 0 5 1
+P3 3 2 2
+P4 9 4 1
+
+# Hand-worked expected results
+# Gantt chart (start-end), then average TAT / average WT
+#
+# D1  FCFS:     P1 0-5 | P2 5-8 | P3 8-16 | P4 16-22        TAT 11.25  WT 5.75
+# D1  SJF:      P1 0-5 | P2 5-8 | P4 8-14 | P3 14-22       TAT 10.75  WT 5.25
+# D1  PrioNP:   P1 0-5 | P2 5-8 | P4 8-14 | P3 14-22       TAT 10.75  WT 5.25
+#
+# D2  FCFS:     P1 0-3 | IDLE 3-6 | P2 6-10 | P3 10-12     TAT 4.00   WT 1.00
+# D2  SJF:      P1 0-3 | IDLE 3-6 | P2 6-10 | P3 10-12     TAT 4.00   WT 1.00
+# D2  PrioNP:   P1 0-3 | IDLE 3-6 | P2 6-10 | P3 10-12     TAT 4.00   WT 1.00
+#
+# D3  FCFS:     P1 0-4 | P2 4-8 | P3 8-12 | P4 12-13        TAT 8.25   WT 5.00
+# D3  SJF:      P1 0-4 | P4 4-5 | P2 5-9 | P3 9-13          TAT 6.75   WT 3.50
+# D3  PrioNP:   P1 0-4 | P3 4-8 | P4 8-9 | P2 9-13          TAT 7.50   WT 4.25
+#
+# D4  all three: IDLE 0-2 | P1 2-7                          TAT 5.00   WT 0.00
+#
+# Problem1  FCFS: P1 0-4 | P2 4-6 | P3 6-7                  TAT 3.67   WT 1.33
+# Problem1  SJF:  P1 0-4 | P3 4-5 | P2 5-7                  TAT 3.33   WT 1.00
+# Problem1  PrioNP: P1 0-4 | P2 4-6 | P3 6-7                TAT 3.67   WT 1.33
+#
+# Problem2  FCFS: P2 0-5 | P1 5-8 | P3 8-10 | P4 10-14      TAT 6.00   WT 2.50
+# Problem2  SJF:  P2 0-5 | P3 5-7 | P1 7-10 | P4 10-14      TAT 5.75   WT 2.25
+# Problem2  PrioNP: P2 0-5 | P3 5-7 | P1 7-10 | P4 10-14    TAT 5.75   WT 2.25
